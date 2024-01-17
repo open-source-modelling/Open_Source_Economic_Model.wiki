@@ -3,7 +3,7 @@ The purpose of this workbook is to showcase the calibration methodology inside O
 - The first part shows how the necessary parameters and curves are imported from input files. 
 - Second part shows how the curves are generated and the Smith-Wilson calibrations derived. 
 - The last part shows how the saved calibration can be used to derive an the discount rates for any maturity.
-
+``` python
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -11,6 +11,7 @@ import matplotlib.ticker as mtick
 
 from ImportData import import_SWEiopa
 from CurvesClass import Curves
+```
 
 ## Importing files
 
@@ -20,23 +21,27 @@ The parameters and the current risk free curve are provided as input:
  - EIOPA_param_file.csv; Assumed yield curve at modelling date and relevant maturities
  - EIOPA_curves_file.csv; Parameters related to the EIOPA time 0 calibration
  
- 
  The exact location of the EIOPA files is encoded in the Parameters input file. 
 
+```python
 paramfile = pd.read_csv("Input\Parameters.csv", index_col="Parameter")
-
+```
 The location of the two EIOPA files are:
 
+```python
 selected_param_file = paramfile["Value"].loc["EIOPA_param_file"]
 selected_curves_file = paramfile["Value"].loc["EIOPA_curves_file"]
-
+```
 The risk free curve belongs to the following country:
 
+```python
 country = paramfile["Value"].loc["country"]
-
+```
 Import all necessary parameters:
 
+```python
 [maturities_country, curve_country, extra_param, Qb] = import_SWEiopa(selected_param_file, selected_curves_file, country)
+```
 
 ## Preparation and treatment of the curves
 
@@ -47,21 +52,26 @@ The OSEM does multiple steps in order to make it easier for OSEM to access disco
 The curve class object contains all the data necessary to run the model.
 
 ultimate forward rate
+```python
 ufr = extra_param["UFR"]/100
+```
+# Numeric precision of the optimisation
 
-Numeric precision of the optimisation
 precision = float(paramfile["Value"].loc["Precision"])
 
-Targeted distance between the extrapolated curve and the ultimate forward rate at the convergence point
+ # Targeted distance between the extrapolated curve and the ultimate forward rate at the convergence point
 tau = float(paramfile["Value"].loc["Tau"])# 1 basis point
 
 modelling_date = paramfile.loc["Modelling_Date"]
 
-Number of projection years
+# Number of projection years
 n_years = int(paramfile.loc["n_proj_years"][0])
 
-curves = Curves(ufr, precision, tau, modelling_date, country)
+```
 
+```python
+curves = Curves(ufr, precision, tau, modelling_date, country)
+```
 After the Curves class is initiated, there are a series if calibrations that needs to be performed.
 
  - Saving of the input term structure
