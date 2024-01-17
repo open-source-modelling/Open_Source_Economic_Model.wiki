@@ -54,9 +54,8 @@ The curve class object contains all the data necessary to run the model.
 ultimate forward rate
 ```python
 ufr = extra_param["UFR"]/100
-```
-# Numeric precision of the optimisation
 
+# Numeric precision of the optimisation
 precision = float(paramfile["Value"].loc["Precision"])
 
  # Targeted distance between the extrapolated curve and the ultimate forward rate at the convergence point
@@ -72,6 +71,7 @@ n_years = int(paramfile.loc["n_proj_years"][0])
 ```python
 curves = Curves(ufr, precision, tau, modelling_date, country)
 ```
+
 After the Curves class is initiated, there are a series if calibrations that needs to be performed.
 
  - Saving of the input term structure
@@ -81,13 +81,16 @@ After the Curves class is initiated, there are a series if calibrations that nee
 
 ### Save the input term structure
 
+```python
 SetObservedTermStructure sets the liquid maturities and the corresponding yields to the m_obs and r_obs property of the Curves class. 
 
 curves.SetObservedTermStructure(maturity_vec=curve_country.index.tolist(), yield_vec=curve_country.values)
+```
 
 ### Calculate 1 year forward rates
 
 Using the time 0 spot curve provided as input, the yearly forward rates can be calculated from the annually reported yield curve
+
 $$
 fw_{EIOPA,1} = y_1
 $$
@@ -106,8 +109,9 @@ Where:
  - $y_i$ is the yield for the year $i$
  - $fw_{EIOPA,i}$ is the 1-year forward rate between years $i-1$ and $i$
 
+```python
 curves.CalcFwdRates()
-
+```
 ### Forward yield curve
 
 The forward yield curve can be calculated by using the 1-year forward rates from the suitable moment onwards. The spot yield curve is calculated for each projection period. For the projection period $i$, the yield curve can be calculated as:
@@ -121,7 +125,9 @@ Where:
  - $i-j$ is the time period within the modelling period
  - $y^j_{k}$ is the yield $k$ years after the modelling period $j$
 
+```python
 curves.ProjectForwardRate(n_years)
+```
 
 ## Calibrate Smith-Wilson on each yield curve
 
@@ -182,21 +188,15 @@ Where:
  - $g(\alpha)$ is the extrapolated
  - $C$ is a matrix of cash flows
 
-
-
- Where:
- - $\alpha$ is the free parameter to be calibrated
- - $\alpha_{min}$ is the lower bound of the alowable values
- - $U$ is the last liquid point
- - $g(\alpha)$ is the extrapolated
- - $C$ is a matrix of cash flows
-
+```python
 curves.CalibrateProjected(n_years, 0.05, 0.5, 1000)
+```
 
 ## Example 1
 
 One of the properties of the Smith-Wilson algorithm is that it retains the curve values at the liquid points provided in the calibration. This property is tested in the first example. A projection year is selected and the algorithm is asked to provide the values using the calibration vector. The original yield curve that was used to calibrate is then compared to the output.
 
+```python
 p_year = 6
 
 interpolated_curve = curves.RetrieveRates(p_year, curves.m_obs["Maturities_year_"+str(p_year)].values[:-p_year], "Yield")
@@ -212,6 +212,7 @@ ax1.yaxis.set_major_formatter(mtick.PercentFormatter())
 fig.set_figwidth(6)
 fig.set_figheight(3)
 plt.show()
+```
 
 ## Example 2
 
@@ -235,13 +236,14 @@ Where:
  - $H(v,u)$ is the Heart of the Wilson function
  - $b$ is the calibration vector
 
+```python
 desired_mat = np.array([0.7,1.2,1.3543])
-
+```
 ### Yield calculation
-
 
 The yield in each modelling period can be interpolated/extrapolated using the Smith-Wilson calibration vector calculated above. This allows OSEM to apply continuous yields.
 
+```python
 curves.RetrieveRates(3, desired_mat, "Yield")
 
 fig, ax1 = plt.subplots(1, 1)
@@ -255,6 +257,7 @@ fig.set_figwidth(6)
 fig.set_figheight(3)
 plt.show()
 
+```
 ### Capitalisation factor calculation
 
 
@@ -264,7 +267,9 @@ $$
 c_i(t) = \big(1+ y_i(t)\big)^{t} 
 $$
 
+```python
 curves.RetrieveRates(3, desired_mat, "Capitalisation")
+```
 
 ### Discount factor calculation
 
@@ -281,6 +286,7 @@ Where:
 
  - $d_i(t)$ is the discount factor for a cash flow of value 1, occuring $t$ years after the modelling period $i$, discounted to the modelling period $i$
 
+```python
 curves.RetrieveRates(3, desired_mat, "Discount")
-
+```
 
