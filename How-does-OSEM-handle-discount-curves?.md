@@ -135,7 +135,7 @@ Each forward yield curve is used to calibrate the SW algorithm. This calibration
 
 ### Calibration of the interpolation/extrapolation algorithm
 
-Both at time 0 and in following projection years, the same calibration algorithm is performed. The algorithm looks to minimize the difference between the xxx and the ultimate forward rate as recommanded by EIOPA:
+Both at time 0 and in following projection years, the same calibration algorithm is performed. The algorithm looks to minimize the difference between the xxx and the ultimate forward rate as recommended by EIOPA:
 
 
 $$
@@ -284,7 +284,7 @@ Where:
  - $y_i(t)$ is the annualized yield for maturity t after the modelling period $i$
  - $c_i(t)$ is the capitalisation factor for 1 unit, until $t$ years after the modelling period $i$
 
- - $d_i(t)$ is the discount factor for a cash flow of value 1, occuring $t$ years after the modelling period $i$, discounted to the modelling period $i$
+ - $d_i(t)$ is the discount factor for a cash flow of value 1, occurring $t$ years after the modelling period $i$, discounted to the modelling period $i$
 
 ```python
 curves.RetrieveRates(3, desired_mat, "Discount")
