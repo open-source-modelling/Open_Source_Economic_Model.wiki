@@ -1,3 +1,5 @@
+### Set up of the environment
+
 ``` python
 import datetime
 import logging
@@ -12,7 +14,7 @@ from ImportData import get_EquityShare, get_settings, import_SWEiopa, get_Cash, 
     get_configuration
 from PathsClasses import Paths
 ```
-Set up the base folder
+### Set up the run and folders
 
 ```python
 base_folder = os.getcwd()  # Get current working directory
@@ -37,6 +39,8 @@ The settings object holds data about file locations, information about the run s
 ```python
 settings = get_settings(parameters_file)
 ```
+### Preparation of the equity related objects
+
 
 The EquityShare object contains information about each equity position. This includes:
  * Asset_ID
@@ -68,6 +72,7 @@ import_SWEiopa() reads the necessary data about the current yield curve. One of 
 curves = Curves(extra_param["UFR"] / 100, settings.precision, settings.tau, settings.modelling_date,
                 settings.country)
 ```
+### Preparation of equities inside OSEM
 
 The first computation step inside the OSEM equity preparation process is the identification of all the unique dates and divedend size amounts. The representation of assets in terms of individual cash flows on the time-line is one of the core principles of OSEM. This is done by two functions. One for dividend dates and another for terminal rates.
 
