@@ -1,18 +1,33 @@
+One of the basic functions of OSEM is creating and manipulating cash flows from different classes of financial instruments. This page shows the processing of company shares held within a portfolio.
+
+An ownership interest or a share represents ownership of a small piece of a legal entity. The most common of them being listed companies. In OSEM these shares provide two kinds of benefits. A periotic dividend and its intrinsic value (The share can be sold to another entity).
+
+The enterprise and with it the equity share is assumed to grow at a constant rate every year. At periodic periods, the dividend is paid out. The size of the dividend determined by the value of the share. A % of the market value referred here as dividend yield.
+
+This page has 4 sections. 
+
+ 1) The first section shows how to import the necessary information about equity positions, the overall economic environment as well as other parameters. 
+2) The next section imports the term structure which is needed later on. 
+3) The third section shows how to generate the cash flows for a set of equities. 
+4) The last section shows how a hypothetical equity can be calibrated if the user wishes to preform a risk-neutral run.
+
+## Importing and handling of equity data
+
+
 ### Set up of the environment
+
+The packages and imports needed in this script are the following:
 
 ``` python
 import datetime
-import logging
 import os
 import pandas as pd
 
 from ConfigurationClass import Configuration
 from CurvesClass import Curves
 from EquityClasses import *
-from ExportData import save_matrices_to_csv
-from ImportData import get_EquityShare, get_settings, import_SWEiopa, get_Cash, get_Liability, \
+from ImportData import get_EquityShare, get_settings, import_SWEiopa, get_Cash, \
     get_configuration
-from PathsClasses import Paths
 ```
 ### Set up the run and folders
 
@@ -62,6 +77,7 @@ EquitySharePortfolio object contains all EquityShare objects in a dictionary.
 ```python
 equity_portfolio = EquitySharePortfolio(equity_input)
 ```
+## Importing the information about the economic environment
 
 import_SWEiopa() reads the necessary data about the current yield curve. One of these parameters (the ufr or ultimate forward rate) is necessary in the equity example as ufr is used in the Gordon growth formula to calculate the terminal value of the equity position. Inside OSEM, the parameters related to the yield curve are saved in the Curves object. 
 
@@ -72,9 +88,29 @@ import_SWEiopa() reads the necessary data about the current yield curve. One of 
 curves = Curves(extra_param["UFR"] / 100, settings.precision, settings.tau, settings.modelling_date,
                 settings.country)
 ```
-### Preparation of equities inside OSEM
 
-The first computation step inside the OSEM equity preparation process is the identification of all the unique dates and divedend size amounts. The representation of assets in terms of individual cash flows on the time-line is one of the core principles of OSEM. This is done by two functions. One for dividend dates and another for terminal rates.
+```python
+ufr = extra_param["UFR"]/100 # ultimate forward rate
+precision = float(settings.precision) # Numeric precision of the optimisation
+# Targeted distance between the extrapolated curve and the ufr at the convergence point
+tau = float(settings.tau) # 1 basis point
+```
+
+```python
+curves.SetObservedTermStructure(maturity_vec=curve_country.index.tolist(), yield_vec=curve_country.values)
+```
+
+```python
+curves.CalcFwdRates()
+```
+
+```python
+curves.ProjectForwardRate(settings.n_proj_years)
+```
+
+## Projection of cash flows for an equity portfolio
+
+The first computation step inside the OSEM equity preparation process is the identification of all the unique dates and dividend size amounts. The representation of assets in terms of individual cash flows on the time-line is one of the core principles of OSEM. This is done by two functions. One for dividend dates and another for terminal rates.
 
 Both functions generate a list of dictionaries containing the date of a cash flow and the amount. Same is also true for the terminal amount calculation. 
 
@@ -84,7 +120,7 @@ The dividend size is calculated using the dividend yield provided as input for e
 
 ToDo Formulas
 
-The same logic is applied to the calculation of terminal rates. The additional complexity is that at least in theory, the equity has perpetual cash flows that extend well beyond the end of the modelling period. To account for this, the Gordon growth model is used to calculate the present value of all future cash flows as at the end of the modelling period.
+The same logic is applied to the calculation of terminal rates.
 
 ```python
 dividend_dates = equity_portfolio.create_dividend_dates(settings.modelling_date, settings.end_date)
@@ -104,16 +140,10 @@ Note that a vector of growth rates is also provided as output. This makes it sim
 ```python
 unique_list = equity_portfolio.unique_dates_profile(dividend_dates)
 unique_terminal_list = equity_portfolio.unique_dates_profile(terminal_dates)
-
-[market_price_df, growth_rate_df] = equity_portfolio.init_equity_portfolio_to_dataframe(settings.modelling_date)
 ```
 
-Cash is used in the trading algorithm to manage liquidity. The liquidity between buying/selling and the liquidity between modelling periods is saved in Cash. Therefore, for the Equity demonstration, Cash is also imported.
-
 ```python
-cash = get_Cash(cash_portfolio_file)
-
-bank_account = pd.DataFrame(data=[cash.bank_account], columns=[settings.modelling_date])
+[market_price_df, growth_rate_df] = equity_portfolio.init_equity_portfolio_to_dataframe(settings.modelling_date)
 ```
 The create_cashflow_dataframe() function converts the list of dictionaries of cashflows and dates, into a single DataFrame:
 
@@ -139,6 +169,51 @@ def create_cashflow_dataframe(cash_flow_dates, unique_dates) -> pd.DataFrame:
     return cash_flows
 ```
 
+The cash flows for this section can then be shown as:
+```python
+display(cash_flows)
+```
+And the cash flows related to the terminal value at the end of the modelling period:
+```python
+display(terminal_cash_flows)
+```
 
+## Calibration of an equity share
 
+In a real world run, the growth rate of each equity is brough in as a modelling assumption and must be calculated externaly. If the user is interested in a risk-neutral run, the performance of each asset must equal to that of the risk free rate. In OSEM this is done using the growth rate as the calibrating parameter. To do this, a bisection algorithm is used to calibrate the growth rate such that the discounted cash flows of each equity equal to the current market price.
 
+For this demonstration, a single equity position is created, the growth rate is calibrated and then the present value of the calibrated equity is compared to the assumed current market value.
+
+Note that the projection period is selected as 0 meaning the initial modelling date. But the calibration works also for other projection periods. The only change needed would be to change the market price.
+
+```python
+proj_period = 0
+```
+```python
+test_share_1 = EquityShare(asset_id=1, nace='A1.4.5', issuer=None, issue_date=datetime.date(2021, 12, 3), dividend_yield=0.03, frequency=1, market_price=94.0, growth_rate=0.01)
+```
+
+The callibration:
+```python
+opt_growth = test_share_1.bisection_growth(-1, 1, settings.modelling_date, settings.end_date, proj_period, curves, 0.00000001,100000)
+```
+
+Using the calibrated growth rate, the cash flows can be generated:
+
+```python
+test_dividends = test_share_1.create_single_cash_flows(settings.modelling_date, settings.end_date, opt_growth)
+test_terminal = test_share_1.create_single_terminal(settings.modelling_date, settings.end_date, opt_growth)
+```
+
+If the calibration was performed correctly, the present value calculated by discounting future cash flows with the assumed risk free rate should be equal to the initial observed market price.
+
+This can be evaluated by comparing the observed market price:
+```python
+print(test_share_1.market_price)
+```
+
+and the calculated price:
+
+```python
+print(test_share_1.price_share(test_dividends, test_terminal, settings.modelling_date, proj_period, curves))
+```
