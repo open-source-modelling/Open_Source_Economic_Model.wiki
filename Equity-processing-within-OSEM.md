@@ -4,6 +4,15 @@ An ownership interest or a share represents ownership of a small piece of a lega
 
 The enterprise and with it the equity share is assumed to grow at a constant rate every year. At periodic periods, the dividend is paid out. The size of the dividend determined by the value of the share. A % of the market value referred here as dividend yield.
 
+This page will present the example on 3 equity positions:
+
+Asset_ID | Asset_Type | NACE | Issue_Date | Dividend_Yield | Frequency | Market_Price | Terminal | Default_Probability | Growth_Rate
+|-- | -- | -- | -- | -- | -- | -- | -- | -- | --|
+|1 | Equity_Share | A1.4.5 | 3/12/2021 | 0.03 | 1 | 94 | 1 | 0.03 | 0.01|
+|2 | Equity_Share | B5.2.0 | 3/12/2021 | 0.05 | 1 | 92 | 1 | 0.03 | 0.02|
+|3 | Equity_Share | B8.9.3 | 3/12/2019 | 0.04 | 1 | 96 | 1 | 0.03 | 0.04|
+
+
 This page has 4 sections. 
 
  1) The first section shows how to import the necessary information about equity positions, the overall economic environment as well as other parameters. 
@@ -173,10 +182,51 @@ The cash flows for this section can then be shown as:
 ```python
 display(cash_flows)
 ```
+
+2023-12-03 | 2024-12-03 | 2025-12-03 | 2026-12-03 | 2027-12-03 | 2028-12-03 | 2029-12-03 | 2030-12-03 | 2031-12-03 | 2032-12-03 | ... | 2063-12-03 | 2064-12-03 | 2065-12-03 | 2066-12-03 | 2067-12-03 | 2068-12-03 | 2069-12-03 | 2070-12-03 | 2071-12-03 | 2072-12-03
+-- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | --
+2.836786 | 2.865193 | 2.893805 | 2.922704 | 2.951890 | 2.981450 | 3.011223 | 3.041294 | 3.071665 | 3.102424 | ... | 4.222438 | 4.264720 | 4.307309 | 4.350323 | 4.393766 | 4.437764 | 4.482081 | 4.526840 | 4.572046 | 4.617830
+4.654653 | 4.747875 | 4.842701 | 4.939422 | 5.038074 | 5.138974 | 5.241612 | 5.346299 | 5.453077 | 5.562290 | ... | 10.272092 | 10.477818 | 10.687085 | 10.900531 | 11.118241 | 11.340913 | 11.567418 | 11.798446 | 12.034089 | 12.275104
+3.930888 | 4.088343 | 4.251648 | 4.421477 | 4.598089 | 4.782269 | 4.973293 | 5.171948 | 5.378537 | 5.593979 | ... | 18.852033 | 19.607166 | 20.390359 | 21.204835 | 22.051846 | 22.935150 | 23.851276 | 24.803996 | 25.794772 | 26.828002
+
+
+
 And the cash flows related to the terminal value at the end of the modelling period:
 ```python
 display(terminal_cash_flows)
 ```
+|2073-04-29|
+| -- |
+|154.544895|
+|247.465156|
+|681.363655|
+
+#### Calculation of present value of each instrument
+
+The cashflows can be used to price the current market value of the bond, implied by the assumed economic parameters.
+
+Note that this pricing is done using the risk free rate as the discounting factor. In practice, the price of risk for an equity share is positive.
+
+This example will show pricing at the modelling date.
+
+```python
+proj_period = 0
+```
+
+```python
+for i_equity in range(0,3):
+    temp_dividend = cash_flows.iloc[i_equity].to_dict() 
+    temp_terminal = terminal_cash_flows.iloc[i_equity].to_dict()
+    price = equity_portfolio.equity_share[i_equity + 1].price_share(temp_dividend, temp_terminal, settings.modelling_date, proj_period, curves)
+    print(price)
+```
+
+| Price |
+| -- |
+|110.30416346|
+|210.09806865|
+|344.79612043|
+
 
 ## Calibration of an equity share
 
@@ -211,9 +261,16 @@ This can be evaluated by comparing the observed market price:
 ```python
 print(test_share_1.market_price)
 ```
+|Original market price|
+| -- |
+|94.0|
+
 
 and the calculated price:
 
 ```python
 print(test_share_1.price_share(test_dividends, test_terminal, settings.modelling_date, proj_period, curves))
 ```
+|Calculated price|
+| -- |
+|93.99999792|
