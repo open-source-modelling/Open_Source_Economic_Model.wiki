@@ -7,14 +7,9 @@ We would like OSEM to be useful in the following areas:
 
 OSEM takes into consideration both sides of the balance sheet. It also allows the user to define any future investments and liabilities. The basic unit of OSEM is a cash-flow in time. Through a simplified representation of the economy, it simulates decision-making such as trading and balance sheet rebalancing driven by both internal demands and external shocks.
 
+<b>This is an live project. Most of the functionalities and tests are not implemented yet. Dont use parts of the code without properly testing them first. Also, if you worked in this field or have relevant comments, reach out. </b>
 
-OSEM consists of different modules such as:
- - Data preparation
- - Investment universe definition
- - Asset preparation and calibration
- - Liability preparation and calibration
- - Asset Liability preparation
- - Asset Liability run
- - Reporting
- 
-<b>Note that in the prototype stage not all modules are implemented. Reach out to one of the contributors to find out what parts can be used with a higher degree of confidence and which parts are still very much in development.</b>
+Send an email to GREGOR@OSMODELLING.COM
+
+
+
