@@ -35,7 +35,7 @@ import pandas as pd
 from ConfigurationClass import Configuration
 from CurvesClass import Curves
 from EquityClasses import *
-from ImportData import get_EquityShare, get_settings, import_SWEiopa, get_Cash, \
+from ImportData import get_EquityShare, get_settings, import_SWEiopa, \
     get_configuration
 ```
 ### Set up the run and folders
