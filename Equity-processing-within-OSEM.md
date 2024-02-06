@@ -55,7 +55,6 @@ These lines of code just extract the absolute location of different files:
 
 ```python
 parameters_file = conf.input_parameters
-cash_portfolio_file = conf.input_cash_portfolio
 equity_portfolio_file = conf.input_equity_portfolio
 ```
 The settings object holds data about file locations, information about the run settings and model parameters such as modelling date.
