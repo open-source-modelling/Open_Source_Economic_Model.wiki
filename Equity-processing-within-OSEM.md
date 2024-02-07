@@ -251,7 +251,7 @@ Using the calibrated growth rate, the cash flows can be generated:
 
 ```python
 test_dividends = test_share_1.create_single_cash_flows(settings.modelling_date, settings.end_date, opt_growth)
-test_terminal = test_share_1.create_single_terminal(settings.modelling_date, settings.end_date, opt_growth)
+test_terminal = test_share_1.create_single_terminal(settings.modelling_date, settings.end_date, curves.ufr, opt_growth)
 ```
 
 If the calibration was performed correctly, the present value calculated by discounting future cash flows with the assumed risk free rate should be equal to the initial observed market price.
